@@ -10,7 +10,7 @@ COPY resources ./resources
 COPY vite.config.js tsconfig.json ./
 RUN npm run build
 
-FROM php:8.4.27-fpm-alpine AS php_base
+FROM php:8.4.28-fpm-alpine AS php_base
 WORKDIR /var/www/html
 
 RUN apk add --no-cache \
