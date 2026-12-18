@@ -10,7 +10,7 @@ COPY resources ./resources
 COPY vite.config.js tsconfig.json ./
 RUN npm run build
 
-FROM php:8.4.28-fpm-alpine AS php_base
+FROM php:8.4.28-fpm-alpine AS php_runtime
 WORKDIR /var/www/html
 
 RUN apk add --no-cache \
@@ -41,6 +41,8 @@ RUN apk add --no-cache \
   && apk del .build-deps
 
 COPY --from=composer_bin /usr/bin/composer /usr/bin/composer
+
+FROM php_runtime AS php_base
 COPY docker/php.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache-prod.ini
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-munkitop.conf
@@ -52,7 +54,7 @@ RUN chmod +x /usr/local/bin/docker-entrypoint
 EXPOSE 8000
 ENTRYPOINT ["docker-entrypoint"]
 
-FROM php_base AS composer_deps
+FROM php_runtime AS composer_deps
 COPY composer.json composer.lock ./
 RUN (composer install \
     --no-dev \
